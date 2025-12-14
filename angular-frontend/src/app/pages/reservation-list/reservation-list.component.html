@@ -1,0 +1,56 @@
+<div class="container">
+  <div class="header-actions">
+    <h1>Mes Réservations</h1>
+    <button mat-raised-button color="primary" (click)="createReservation()">
+      <mat-icon>add</mat-icon>
+      Nouvelle réservation
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner></mat-spinner>
+  </div>
+
+  <div *ngIf="!loading && reservations.length === 0" class="no-reservations">
+    <mat-icon>event_busy</mat-icon>
+    <p>Aucune réservation trouvée</p>
+    <button mat-raised-button color="primary" (click)="createReservation()">
+      Créer une réservation
+    </button>
+  </div>
+
+  <div class="reservations-list" *ngIf="!loading && reservations.length > 0">
+    <mat-card *ngFor="let reservation of reservations" class="reservation-card">
+      <mat-card-header>
+        <mat-card-title>Réservation #{{ reservation.id }}</mat-card-title>
+        <mat-card-subtitle>
+          <mat-chip [color]="getStatusColor(reservation.status || '')" selected>
+            {{ reservation.status }}
+          </mat-chip>
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="reservation-info">
+          <p><strong>Client:</strong> {{ reservation.clientName }}</p>
+          <p *ngIf="reservation.hotel"><strong>Hôtel:</strong> {{ reservation.hotel.name }}</p>
+          <p *ngIf="reservation.room"><strong>Chambre:</strong> {{ reservation.room.roomNumber }}</p>
+          <p><strong>Date de début:</strong> {{ reservation.startDate | date:'dd/MM/yyyy' }}</p>
+          <p><strong>Date de fin:</strong> {{ reservation.endDate | date:'dd/MM/yyyy' }}</p>
+          <p><strong>Nombre de chambres:</strong> {{ reservation.reservedRooms }}</p>
+          <p *ngIf="reservation.totalPrice"><strong>Prix total:</strong> {{ reservation.totalPrice }} €</p>
+        </div>
+      </mat-card-content>
+      <mat-card-actions>
+        <button mat-button color="primary" (click)="editReservation(reservation.id!)">
+          <mat-icon>edit</mat-icon>
+          Modifier
+        </button>
+        <button mat-button color="warn" (click)="deleteReservation(reservation.id!)">
+          <mat-icon>delete</mat-icon>
+          Supprimer
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>
+

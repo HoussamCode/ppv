@@ -1,0 +1,71 @@
+.back-button {
+  margin-bottom: 20px;
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  padding: 40px;
+}
+
+.hotel-detail-card {
+  margin-bottom: 30px;
+}
+
+.hotel-info {
+  p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0;
+  }
+}
+
+.description {
+  margin-top: 16px;
+  line-height: 1.6;
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 16px 0;
+
+  mat-icon {
+    color: #ffc107;
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.rooms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.room-card {
+  .status-disponible {
+    color: green;
+    font-weight: bold;
+  }
+
+  .status-reservee {
+    color: red;
+    font-weight: bold;
+  }
+
+  .status-maintenance {
+    color: orange;
+    font-weight: bold;
+  }
+}
+
+.no-rooms {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+}
+

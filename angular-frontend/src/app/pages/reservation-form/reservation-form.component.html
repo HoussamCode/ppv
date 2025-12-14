@@ -1,0 +1,99 @@
+<div class="container">
+  <h1>{{ isEditMode ? 'Modifier la réservation' : 'Nouvelle réservation' }}</h1>
+
+  <mat-card class="form-card">
+    <mat-card-content>
+      <form [formGroup]="reservationForm" (ngSubmit)="onSubmit()">
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Chambre</mat-label>
+            <mat-select formControlName="roomId" (selectionChange)="onRoomChange($event.value)">
+              <mat-option *ngFor="let room of rooms" [value]="room.id">
+                Chambre {{ room.roomNumber }} - {{ room.type }} - {{ room.pricePerNight }}€/nuit
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="reservationForm.get('roomId')?.hasError('required')">
+              La chambre est requise
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div *ngIf="selectedRoom" class="room-info">
+          <mat-card class="info-card">
+            <mat-card-content>
+              <p><strong>Chambre sélectionnée:</strong> {{ selectedRoom.roomNumber }}</p>
+              <p><strong>Type:</strong> {{ selectedRoom.type }}</p>
+              <p><strong>Prix par nuit:</strong> {{ selectedRoom.pricePerNight }} €</p>
+              <p><strong>Capacité:</strong> {{ selectedRoom.capacity }} personne(s)</p>
+            </mat-card-content>
+          </mat-card>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nom du client</mat-label>
+            <input matInput formControlName="clientName" required>
+            <mat-error *ngIf="reservationForm.get('clientName')?.hasError('required')">
+              Le nom du client est requis
+            </mat-error>
+            <mat-error *ngIf="reservationForm.get('clientName')?.hasError('minlength')">
+              Le nom doit contenir au moins 3 caractères
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Date de début</mat-label>
+            <input matInput [matDatepicker]="startPicker" formControlName="startDate" required>
+            <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+            <mat-datepicker #startPicker></mat-datepicker>
+            <mat-error *ngIf="reservationForm.get('startDate')?.hasError('required')">
+              La date de début est requise
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Date de fin</mat-label>
+            <input matInput [matDatepicker]="endPicker" formControlName="endDate" required>
+            <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+            <mat-datepicker #endPicker></mat-datepicker>
+            <mat-error *ngIf="reservationForm.get('endDate')?.hasError('required')">
+              La date de fin est requise
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <mat-error *ngIf="reservationForm.hasError('dateRange')" class="date-range-error">
+          La date de fin doit être postérieure à la date de début
+        </mat-error>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nombre de chambres</mat-label>
+            <input matInput type="number" formControlName="reservedRooms" min="1" required>
+            <mat-error *ngIf="reservationForm.get('reservedRooms')?.hasError('required')">
+              Le nombre de chambres est requis
+            </mat-error>
+            <mat-error *ngIf="reservationForm.get('reservedRooms')?.hasError('min')">
+              Le nombre de chambres doit être au moins 1
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-actions">
+          <button mat-button type="button" (click)="cancel()">Annuler</button>
+          <button 
+            mat-raised-button 
+            color="primary" 
+            type="submit"
+            [disabled]="reservationForm.invalid || loading">
+            <mat-spinner *ngIf="loading" diameter="20" class="inline-spinner"></mat-spinner>
+            <span *ngIf="!loading">{{ isEditMode ? 'Modifier' : 'Créer' }}</span>
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>
+

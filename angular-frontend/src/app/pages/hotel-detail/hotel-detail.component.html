@@ -1,0 +1,62 @@
+<div class="container" *ngIf="hotel">
+  <button mat-button (click)="goBack()" class="back-button">
+    <mat-icon>arrow_back</mat-icon>
+    Retour
+  </button>
+
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner></mat-spinner>
+  </div>
+
+  <div *ngIf="!loading">
+    <mat-card class="hotel-detail-card">
+      <mat-card-header>
+        <mat-card-title>{{ hotel.name }}</mat-card-title>
+        <mat-card-subtitle>{{ hotel.city }}</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="hotel-info">
+          <p><mat-icon>location_on</mat-icon> {{ hotel.address }}</p>
+          <div class="rating" *ngIf="hotel.rating">
+            <mat-icon *ngFor="let i of [1,2,3,4,5]" [class.filled]="i <= hotel.rating">
+              {{ i <= hotel.rating ? 'star' : 'star_border' }}
+            </mat-icon>
+            <span>{{ hotel.rating }}/5</span>
+          </div>
+          <p *ngIf="hotel.description" class="description">{{ hotel.description }}</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <h2>Chambres disponibles</h2>
+    <div *ngIf="rooms.length === 0" class="no-rooms">
+      <p>Aucune chambre disponible</p>
+    </div>
+    <div class="rooms-grid" *ngIf="rooms.length > 0">
+      <mat-card *ngFor="let room of rooms" class="room-card">
+        <mat-card-header>
+          <mat-card-title>Chambre {{ room.roomNumber }}</mat-card-title>
+          <mat-card-subtitle>{{ room.type }}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <p><strong>Prix par nuit:</strong> {{ room.pricePerNight }} €</p>
+          <p><strong>Capacité:</strong> {{ room.capacity }} personne(s)</p>
+          <p><strong>Statut:</strong> 
+            <span [class]="'status-' + room.status.toLowerCase()">{{ room.status }}</span>
+          </p>
+        </mat-card-content>
+        <mat-card-actions>
+          <button 
+            mat-raised-button 
+            color="primary" 
+            (click)="createReservation(room)"
+            [disabled]="room.status !== 'DISPONIBLE'">
+            <mat-icon>event</mat-icon>
+            Réserver
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+  </div>
+</div>
+
