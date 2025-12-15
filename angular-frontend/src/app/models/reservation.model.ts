@@ -29,6 +29,7 @@ export enum ReservationStatus {
 export interface ReservationRequest {
   roomId: number;
   clientName: string;
+  hotelId?: number;
   startDate: string;
   endDate: string;
   reservedRooms: number;

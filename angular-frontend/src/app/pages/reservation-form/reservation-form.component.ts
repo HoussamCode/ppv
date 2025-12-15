@@ -28,8 +28,9 @@ export class ReservationFormComponent implements OnInit {
     private hotelService: HotelService,
     private errorHandler: ErrorHandlerService
   ) {
+    // 🔹 Initialise le formulaire correctement
     this.reservationForm = this.fb.group({
-      roomId: ['', [Validators.required]],
+      roomId: [null, [Validators.required]], // <-- ici, null et non ''
       clientName: ['', [Validators.required, Validators.minLength(3)]],
       startDate: ['', [Validators.required]],
       endDate: ['', [Validators.required]],
@@ -41,7 +42,7 @@ export class ReservationFormComponent implements OnInit {
     const roomId = this.route.snapshot.queryParams['roomId'];
     if (roomId) {
       this.reservationForm.patchValue({ roomId: Number(roomId) });
-      this.loadRoom(Number(roomId));
+      this.onRoomChange(Number(roomId));
     }
 
     const id = this.route.snapshot.paramMap.get('id');
@@ -57,7 +58,6 @@ export class ReservationFormComponent implements OnInit {
   dateRangeValidator(form: FormGroup): { [key: string]: any } | null {
     const startDate = form.get('startDate')?.value;
     const endDate = form.get('endDate')?.value;
-    
     if (startDate && endDate && new Date(startDate) >= new Date(endDate)) {
       return { dateRange: true };
     }
@@ -75,15 +75,10 @@ export class ReservationFormComponent implements OnInit {
     });
   }
 
-  loadRoom(id: number): void {
-    this.hotelService.getRoomById(id).subscribe({
-      next: (room) => {
-        this.selectedRoom = room;
-      },
-      error: (error) => {
-        this.errorHandler.handleError(error, 'Erreur lors du chargement de la chambre');
-      }
-    });
+  onRoomChange(roomId: number): void {
+    const room = this.rooms.find(r => r.id === Number(roomId)) || null;
+    this.selectedRoom = room;
+    this.reservationForm.patchValue({ roomId: room?.id ?? null });
   }
 
   loadReservation(id: number): void {
@@ -97,9 +92,7 @@ export class ReservationFormComponent implements OnInit {
           endDate: reservation.endDate,
           reservedRooms: reservation.reservedRooms
         });
-        if (reservation.roomId) {
-          this.loadRoom(reservation.roomId);
-        }
+        this.onRoomChange(reservation.roomId);
         this.loading = false;
       },
       error: (error) => {
@@ -109,49 +102,52 @@ export class ReservationFormComponent implements OnInit {
     });
   }
 
-  onRoomChange(roomId: number): void {
-    this.loadRoom(roomId);
-  }
-
   onSubmit(): void {
-    if (this.reservationForm.valid) {
-      this.loading = true;
-      const formValue = this.reservationForm.value;
-      const reservationData: ReservationRequest = {
-        roomId: formValue.roomId,
-        clientName: formValue.clientName,
-        startDate: formValue.startDate,
-        endDate: formValue.endDate,
-        reservedRooms: formValue.reservedRooms
-      };
+    if (!this.reservationForm.valid) {
+      this.errorHandler.handleError(null, 'Formulaire invalide');
+      return;
+    }
 
-      if (this.isEditMode && this.reservationId) {
-        const reservation: Reservation = {
-          id: this.reservationId,
-          ...reservationData
-        };
-        this.reservationService.updateReservation(this.reservationId, reservation).subscribe({
-          next: () => {
-            this.errorHandler.showSuccess('Réservation mise à jour avec succès');
-            this.router.navigate(['/reservations']);
-          },
-          error: (error) => {
-            this.errorHandler.handleError(error, 'Erreur lors de la mise à jour');
-            this.loading = false;
-          }
-        });
-      } else {
-        this.reservationService.createReservation(reservationData).subscribe({
-          next: () => {
-            this.errorHandler.showSuccess('Réservation créée avec succès');
-            this.router.navigate(['/reservations']);
-          },
-          error: (error) => {
-            this.errorHandler.handleError(error, 'Erreur lors de la création');
-            this.loading = false;
-          }
-        });
-      }
+    const formValue = this.reservationForm.value;
+    const room = this.rooms.find(r => r.id === Number(formValue.roomId));
+
+    if (!room) {
+      this.errorHandler.handleError(null, 'Veuillez sélectionner une chambre');
+      return;
+    }
+
+    const reservationData: ReservationRequest & { hotelId: number } = {
+      roomId: room.id,
+      hotelId: room.hotelId!,
+      clientName: formValue.clientName,
+      startDate: new Date(formValue.startDate).toISOString().split('T')[0],
+      endDate: new Date(formValue.endDate).toISOString().split('T')[0],
+      reservedRooms: formValue.reservedRooms
+    };
+
+    if (this.isEditMode && this.reservationId) {
+      const reservation: Reservation = { id: this.reservationId, ...reservationData };
+      this.reservationService.updateReservation(this.reservationId, reservation).subscribe({
+        next: () => {
+          this.errorHandler.showSuccess('Réservation mise à jour avec succès');
+          this.router.navigate(['/reservations']);
+        },
+        error: (error) => {
+          this.errorHandler.handleError(error, 'Erreur lors de la mise à jour');
+          this.loading = false;
+        }
+      });
+    } else {
+      this.reservationService.createReservation(reservationData).subscribe({
+        next: () => {
+          this.errorHandler.showSuccess('Réservation créée avec succès');
+          this.router.navigate(['/reservations']);
+        },
+        error: (error) => {
+          this.errorHandler.handleError(error, 'Erreur lors de la création');
+          this.loading = false;
+        }
+      });
     }
   }
 
@@ -159,4 +155,3 @@ export class ReservationFormComponent implements OnInit {
     this.router.navigate(['/reservations']);
   }
 }
-

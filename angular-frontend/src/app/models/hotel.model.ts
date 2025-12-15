@@ -6,6 +6,11 @@ export interface Hotel {
   description: string;
   rating: number;
   rooms?: Room[];
+
+  _links?: {
+    self: { href: string };
+    [key: string]: any; // pour les autres liens
+  };
 }
 
 export interface Room {

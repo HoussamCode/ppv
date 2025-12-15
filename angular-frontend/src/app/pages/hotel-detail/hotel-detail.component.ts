@@ -25,15 +25,16 @@ export class HotelDetailComponent implements OnInit {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.loadHotel(Number(id));
-      this.loadRooms();
+      this.loadRooms(); // ne pas passer d’argument
     }
   }
 
   loadHotel(id: number): void {
     this.loading = true;
     this.hotelService.getHotelById(id).subscribe({
-      next: (hotel) => {
-        this.hotel = hotel;
+      next: (hotelResponse) => {
+        // Si ton API renvoie _embedded pour un hotel unique, adapte ici
+        this.hotel = hotelResponse;
         this.loading = false;
       },
       error: (error) => {
@@ -44,16 +45,28 @@ export class HotelDetailComponent implements OnInit {
   }
 
   loadRooms(): void {
+    const hotelId = Number(this.route.snapshot.paramMap.get('id'));
     this.hotelService.getAllRooms().subscribe({
       next: (rooms) => {
-        const hotelId = Number(this.route.snapshot.paramMap.get('id'));
-this.rooms = rooms.filter(room => room.hotelId === hotelId);
+        this.rooms = rooms.filter(room => room.hotelId === hotelId && room.status === 'DISPONIBLE');
       },
       error: (error) => {
         this.errorHandler.handleError(error, 'Erreur lors du chargement des chambres');
       }
     });
   }
+
+
+
+  private extractHotelId(room: Room & { _links?: any }): number {
+    const href = room._links?.hotel?.href;
+    if (!href) return -1;
+    const parts = href.split('/');
+    return Number(parts[parts.length - 1]);
+  }
+
+
+
 
   createReservation(room: Room): void {
     this.router.navigate(['/reservations/new'], {
@@ -65,4 +78,3 @@ this.rooms = rooms.filter(room => room.hotelId === hotelId);
     this.router.navigate(['/hotels']);
   }
 }
-

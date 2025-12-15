@@ -31,9 +31,18 @@ export class HotelListComponent implements OnInit {
   loadHotels(): void {
     this.loading = true;
     this.hotelService.getAllHotels().subscribe({
-      next: (hotels) => {
-        this.hotels = hotels;
-        this.filteredHotels = hotels;
+      next: (response) => {
+        // Récupération du tableau _embedded.hotels
+        const hotelsArray = response._embedded?.hotels || [];
+
+        // Extraction de l'id depuis _links.self.href
+        this.hotels = hotelsArray.map(hotel => ({
+          ...hotel,
+          id: this.extractIdFromHref(hotel._links!.self.href)
+        }));
+
+
+        this.filteredHotels = this.hotels;
         this.updatePagination();
         this.loading = false;
       },
@@ -42,6 +51,11 @@ export class HotelListComponent implements OnInit {
         this.loading = false;
       }
     });
+  }
+
+  private extractIdFromHref(href: string): number {
+    const parts = href.split('/');
+    return Number(parts[parts.length - 1]);
   }
 
   onSearch(): void {
@@ -65,7 +79,7 @@ export class HotelListComponent implements OnInit {
 
   get paginatedHotels(): Hotel[] {
     const start = this.currentPage * this.pageSize;
-    return this.filteredHotels.slice(start, start + this.pageSize);
+    return Array.isArray(this.filteredHotels) ? this.filteredHotels.slice(start, start + this.pageSize) : [];
   }
 
   nextPage(): void {
@@ -81,7 +95,10 @@ export class HotelListComponent implements OnInit {
   }
 
   viewHotelDetails(id: number): void {
-    this.router.navigate(['/hotels', id]);
+    if (id) {
+      this.router.navigate(['/hotels', id]);
+    } else {
+      console.error('Hotel id is undefined!');
+    }
   }
 }
-

@@ -8,7 +8,7 @@ import { environment } from '../../environments/environment';
   providedIn: 'root'
 })
 export class ReservationService {
-  private apiUrl = `${environment.apiUrl}/api/reservations`;
+  private apiUrl = `${environment.apiUrl}/reservation-service/api/reservations`;
 
   constructor(private http: HttpClient) {}
 
@@ -21,7 +21,6 @@ export class ReservationService {
   }
 
   createReservation(reservation: ReservationRequest): Observable<Reservation> {
-    // Convert ReservationRequest to Reservation format expected by backend
     const reservationData: any = {
       roomId: reservation.roomId,
       clientName: reservation.clientName,
@@ -40,4 +39,3 @@ export class ReservationService {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }
-

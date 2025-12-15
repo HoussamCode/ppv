@@ -11,7 +11,12 @@ import { Reservation } from '../../models/reservation.model';
 })
 export class ReservationListComponent implements OnInit {
   reservations: Reservation[] = [];
+  filteredReservations: Reservation[] = [];
+  searchTerm: string = '';
   loading = false;
+  pageSize = 6;
+  currentPage = 0;
+  totalPages = 0;
 
   constructor(
     private reservationService: ReservationService,
@@ -28,6 +33,8 @@ export class ReservationListComponent implements OnInit {
     this.reservationService.getAllReservations().subscribe({
       next: (reservations) => {
         this.reservations = reservations;
+        this.filteredReservations = reservations;
+        this.updatePagination();
         this.loading = false;
       },
       error: (error) => {
@@ -35,6 +42,38 @@ export class ReservationListComponent implements OnInit {
         this.loading = false;
       }
     });
+  }
+
+  onSearch(): void {
+    if (!this.searchTerm.trim()) {
+      this.filteredReservations = this.reservations;
+    } else {
+      const term = this.searchTerm.toLowerCase();
+      this.filteredReservations = this.reservations.filter(r =>
+        r.clientName?.toLowerCase().includes(term) ||
+        (r.status ?? '').toLowerCase().includes(term)
+      );
+    }
+    this.currentPage = 0;
+    this.updatePagination();
+  }
+
+
+  updatePagination(): void {
+    this.totalPages = Math.ceil(this.filteredReservations.length / this.pageSize);
+  }
+
+  get paginatedReservations(): Reservation[] {
+    const start = this.currentPage * this.pageSize;
+    return this.filteredReservations.slice(start, start + this.pageSize);
+  }
+
+  nextPage(): void {
+    if (this.currentPage < this.totalPages - 1) this.currentPage++;
+  }
+
+  previousPage(): void {
+    if (this.currentPage > 0) this.currentPage--;
   }
 
   createReservation(): void {
@@ -61,15 +100,10 @@ export class ReservationListComponent implements OnInit {
 
   getStatusColor(status: string): string {
     switch (status) {
-      case 'CONFIRMEE':
-        return 'primary';
-      case 'EN_ATTENTE':
-        return 'accent';
-      case 'ANNULEE':
-        return 'warn';
-      default:
-        return '';
+      case 'CONFIRMEE': return 'primary';
+      case 'EN_ATTENTE': return 'accent';
+      case 'ANNULEE': return 'warn';
+      default: return '';
     }
   }
 }
-
